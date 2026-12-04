@@ -1,4 +1,4 @@
-export type ScopeKey = 'cn' | 'cnrt' | 'hkus' | 'info' | 'em'
+export type ScopeKey = 'cn' | 'cnrt' | 'hkus' | 'info' | 'em' | 'ai'
 
 export const SCOPE_META: Record<ScopeKey, { name: string; short: string; color: string; desc: string }> = {
   cn: { name: 'A股数据', short: 'A股', color: '#3b82f6', desc: 'Tushare Pro 日线、技术因子、筹码、资金流与财报' },
@@ -6,6 +6,7 @@ export const SCOPE_META: Record<ScopeKey, { name: string; short: string; color: 
   hkus: { name: '港美股/加密', short: '港美股', color: '#8b5cf6', desc: '港美股复权行情、估值、期权链与加密货币' },
   info: { name: '资讯公告', short: '资讯', color: '#f59e0b', desc: '7×24 快讯、上市公司公告与券商研报' },
   em: { name: '东财数据', short: '东财', color: '#ec4899', desc: '涨停股池、龙虎榜席位、人气榜与核心题材' },
+  ai: { name: 'AI 投研', short: 'AI', color: '#06b6d4', desc: '投研助手与大模型 API（OpenAI 兼容）' },
 }
 
 export interface KeyInfo {

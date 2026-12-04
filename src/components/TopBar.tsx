@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  Bot,
   Activity,
   BarChart3,
   BookOpen,
@@ -26,6 +27,7 @@ const NAV_OPTIONS = [
   { id: 'screener' as NavTab, label: '因子选股', icon: <Filter className="w-3.5 h-3.5 shrink-0" /> },
   { id: 'market' as NavTab, label: '市场全景', icon: <BarChart3 className="w-3.5 h-3.5 shrink-0" /> },
   { id: 'limit' as NavTab, label: '打板龙虎榜', icon: <Flame className="w-3.5 h-3.5 shrink-0" /> },
+  { id: 'ai' as NavTab, label: 'AI 投研', icon: <Bot className="w-3.5 h-3.5 shrink-0" /> },
 ]
 
 export function TopBar({ onOpenSearch }: TopBarProps) {

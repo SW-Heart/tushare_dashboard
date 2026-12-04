@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Code2, ExternalLink, RefreshCw, Star } from 'lucide-react'
+import { Bot, Code2, ExternalLink, RefreshCw, Star } from 'lucide-react'
 import type { BacktestSignal } from '../../lib/backtestEngine'
 import {
   fetchChipDistribution,
@@ -25,7 +25,7 @@ import { ChipsSkeleton, TopProgressBar } from '../ui/LoadingStates'
 import { SegmentedTabs } from '../ui/SegmentedTabs'
 
 export function StockTerminalView() {
-  const { selectedSymbol, watchlist, toggleWatchlist, demoMode, keyInfo, openCodeModal } = useAppStore()
+  const { selectedSymbol, watchlist, toggleWatchlist, demoMode, keyInfo, openCodeModal, askAi } = useAppStore()
   const [freq, setFreq] = useState<KlineFreq>('D')
   const [adj, setAdj] = useState<AdjType>('qfq')
   const [mainIndicators, setMainIndicators] = useState<string[]>(['MA', 'NINE_TURN'])
@@ -263,6 +263,17 @@ export function StockTerminalView() {
           </div>
 
           <div className="flex items-center gap-2">
+            {keyInfo?.ok && keyInfo.scopes.includes('ai') && !isCrypto && (
+              <button
+                type="button"
+                onClick={() => askAi(`深度分析 ${selectedSymbol.name}（${selectedSymbol.ts_code}），现在值得买吗？`)}
+                className="fin-btn px-3 py-1.5 rounded-lg text-xs font-medium"
+                title="让投研助手生成这只股票的深度研究"
+              >
+                <Bot className="w-3.5 h-3.5 text-cyan-400" />
+                <span>AI 分析</span>
+              </button>
+            )}
             <button type="button" onClick={refreshAll} className="fin-btn px-3 py-1.5 rounded-lg text-xs font-medium">
               <RefreshCw className={`w-3.5 h-3.5 ${quoteQuery.isFetching ? 'animate-spin text-blue-400' : ''}`} />
               <span>刷新</span>

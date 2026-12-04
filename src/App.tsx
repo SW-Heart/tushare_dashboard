@@ -11,6 +11,7 @@ import { LimitAndLhbView } from './components/views/LimitAndLhbView'
 import { MarketOverviewView } from './components/views/MarketOverviewView'
 import { ScreenerView } from './components/views/ScreenerView'
 import { StockTerminalView } from './components/views/StockTerminalView'
+import { AiResearchView } from './components/views/AiResearchView'
 import { useAppStore } from './store/useAppStore'
 
 const queryClient = new QueryClient({
@@ -76,6 +77,7 @@ function DashboardShell() {
           {activeTab === 'screener' && <ScreenerView />}
           {activeTab === 'market' && <MarketOverviewView />}
           {activeTab === 'limit' && <LimitAndLhbView />}
+          {activeTab === 'ai' && <AiResearchView />}
         </main>
       </div>
 

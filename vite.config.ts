@@ -13,6 +13,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: () => '/docs/keyinfo',
       },
+      '/gateway-ai': {
+        target: 'https://tushare10000.xyz',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/gateway-ai/, '/ai'),
+      },
       '/gateway-api': {
         target: 'https://tushare10000.xyz',
         changeOrigin: true,

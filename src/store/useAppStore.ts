@@ -19,7 +19,7 @@ export const DEFAULT_WATCHLIST: SymbolItem[] = [
   { ts_code: 'BTC-USDT', name: 'Bitcoin', market: 'crypto', industry: 'Crypto', cnspell: 'btc' },
 ]
 
-export type NavTab = 'stock' | 'screener' | 'market' | 'limit'
+export type NavTab = 'stock' | 'screener' | 'market' | 'limit' | 'ai'
 
 interface AppState {
   apiKey: string
@@ -39,6 +39,8 @@ interface AppState {
   keyModalOpen: boolean
   codeModal: ApiSnippet | null
   recentReqTimestamps: number[]
+  /** 从其它页面带到 AI 投研的待发送问题 */
+  aiPrefill: string | null
 
   setApiKey: (key: string) => void
   setKeyInfo: (info: KeyInfo | null) => void
@@ -57,6 +59,8 @@ interface AppState {
   setKeyModalOpen: (open: boolean) => void
   openCodeModal: (snippet: ApiSnippet | null) => void
   recordRequest: () => void
+  askAi: (prompt: string) => void
+  takeAiPrefill: () => string | null
 }
 
 function loadInitialKey(): string {
@@ -118,6 +122,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   keyModalOpen: false,
   codeModal: null,
   recentReqTimestamps: [],
+  aiPrefill: null,
 
   setApiKey: (raw) => {
     const key = raw.trim()
@@ -197,6 +202,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   setFlashNewsOpen: (open) => set({ flashNewsOpen: open }),
   setKeyModalOpen: (open) => set({ keyModalOpen: open }),
   openCodeModal: (snippet) => set({ codeModal: snippet }),
+
+  askAi: (prompt) => set({ aiPrefill: prompt, activeTab: 'ai' }),
+
+  takeAiPrefill: () => {
+    const p = get().aiPrefill
+    if (p !== null) set({ aiPrefill: null })
+    return p
+  },
 
   recordRequest: () => {
     const now = Date.now()
