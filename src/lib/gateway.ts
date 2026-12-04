@@ -100,7 +100,11 @@ export async function queryGateway<T = Record<string, unknown>>(
     const json: RawGatewayResponse = await resp.json()
     if (json.code !== 0) {
       let friendly = json.msg || '接口调用失败'
-      if (json.code === 40101) friendly = 'Key 无效、已停用或已过期，请检查右上角 API Key'
+      if (json.code === 40101) {
+        friendly = 'Key 无效、已停用或已过期，请重新填写'
+        // Key 在使用中失效（过期 / 被停用）：退回 Key 填写页
+        if (useAppStore.getState().authed) useAppStore.getState().leaveDashboard(json.msg || friendly)
+      }
       else if (json.code === 40203) friendly = `权限不足或触发频率限制：${json.msg || '请稍后重试或联系管理员开通权限'}`
       throw new GatewayError(json.code, friendly)
     }

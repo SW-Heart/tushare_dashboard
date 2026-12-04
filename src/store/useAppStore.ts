@@ -26,6 +26,10 @@ interface AppState {
   keyInfo: KeyInfo | null
   keyChecking: boolean
   demoMode: boolean
+  /** 已通过 Key 校验、进入看板 */
+  authed: boolean
+  /** 退回 Key 填写页时展示的提示（如 Key 过期） */
+  gateMsg: string
   theme: 'dark' | 'light'
   colorScheme: 'cn' | 'intl'
   activeTab: NavTab
@@ -40,6 +44,10 @@ interface AppState {
   setKeyInfo: (info: KeyInfo | null) => void
   setKeyChecking: (checking: boolean) => void
   setDemoMode: (demo: boolean) => void
+  /** 校验通过：保存 Key 与权限并进入看板 */
+  enterDashboard: (key: string, info: KeyInfo) => void
+  /** 退出看板回到 Key 填写页；clearKey 时同时清除本地保存的 Key */
+  leaveDashboard: (msg?: string, clearKey?: boolean) => void
   toggleTheme: () => void
   toggleColorScheme: () => void
   setActiveTab: (tab: NavTab) => void
@@ -98,7 +106,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   apiKey: initialKey,
   keyInfo: null,
   keyChecking: false,
-  demoMode: !initialKey.startsWith('tsk_'),
+  demoMode: false,
+  authed: false,
+  gateMsg: '',
   theme: loadTheme(),
   colorScheme: loadColorScheme(),
   activeTab: 'stock',
@@ -130,6 +140,23 @@ export const useAppStore = create<AppState>((set, get) => ({
   setKeyChecking: (checking) => set({ keyChecking: checking }),
 
   setDemoMode: (demo) => set({ demoMode: demo }),
+
+  enterDashboard: (key, info) => {
+    get().setApiKey(key)
+    set({ keyInfo: info, demoMode: false, authed: true, gateMsg: '', keyModalOpen: false })
+  },
+
+  leaveDashboard: (msg = '', clearKey = false) => {
+    if (clearKey) get().setApiKey('')
+    set({
+      authed: false,
+      keyInfo: null,
+      gateMsg: msg,
+      keyModalOpen: false,
+      codeModal: null,
+      flashNewsOpen: false,
+    })
+  },
 
   toggleTheme: () => {
     const next = get().theme === 'dark' ? 'light' : 'dark'
