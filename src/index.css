@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f2f4f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f6f8fb;
+  --bg-control: #eef2f7;
+  --bg-hover: rgba(15, 23, 42, 0.055);
+  --bg-active: rgba(37, 99, 235, 0.09);
+  --border-subtle: #e4e8f0;
+  --border-strong: #cbd5e1;
+  --border-hover: #94a3b8;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.11);
+  --color-up: #dc2626;
+  --color-up-soft: rgba(220, 38, 38, 0.11);
+  --color-down: #059669;
+  --color-down-soft: rgba(5, 150, 105, 0.11);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --dropdown-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  --shimmer-base: rgba(15, 23, 42, 0.06);
+  --shimmer-highlight: rgba(15, 23, 42, 0.12);
+}
+
+.dark {
+  --bg-page: #080b11;
+  --bg-surface: #10151f;
+  --bg-elevated: #151c29;
+  --bg-control: #0c1018;
+  --bg-hover: rgba(148, 163, 184, 0.09);
+  --bg-active: rgba(59, 130, 246, 0.16);
+  --border-subtle: rgba(148, 163, 184, 0.11);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --border-hover: rgba(148, 163, 184, 0.36);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7c8ca6;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --color-up: #f43f5e;
+  --color-up-soft: rgba(244, 63, 94, 0.14);
+  --color-down: #10b981;
+  --color-down-soft: rgba(16, 185, 129, 0.14);
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --dropdown-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.14);
+  --shimmer-base: rgba(148, 163, 184, 0.08);
+  --shimmer-highlight: rgba(148, 163, 184, 0.17);
+}
+
+/* 国际惯例：绿涨红跌模式 */
+[data-color-scheme="intl"] {
+  --color-up: #059669;
+  --color-up-soft: rgba(5, 150, 105, 0.12);
+  --color-down: #dc2626;
+  --color-down-soft: rgba(220, 38, 38, 0.12);
+}
+.dark[data-color-scheme="intl"] {
+  --color-up: #10b981;
+  --color-up-soft: rgba(16, 185, 129, 0.15);
+  --color-down: #f43f5e;
+  --color-down-soft: rgba(244, 63, 94, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 隐藏数字输入框浏览器原生丑陋上下箭头 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* 统一金融卡片容器 */
+.fin-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow), var(--card-inner-highlight);
+}
+
+.fin-pill {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+/* 统一交互按钮（细腻 hover 提亮 + 边框显现 + 按压回弹） */
+.fin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+.fin-btn:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+.fin-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.fin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  background-color: var(--accent);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  cursor: pointer;
+}
+.fin-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.fin-btn-primary:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.fin-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: var(--text-muted);
+  transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
+  cursor: pointer;
+}
+.fin-icon-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+.fin-icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* 统一输入框（柔和聚焦光环） */
+.fin-input {
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.fin-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+.fin-input:hover:not(:focus) {
+  border-color: var(--border-strong);
+}
+.fin-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background-color: var(--bg-surface);
+}
+
+/* 统一交互卡片（研报、公告、策略预设卡） */
+.fin-interactive-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+}
+.fin-interactive-card:hover {
+  border-color: var(--border-hover);
+  background-color: color-mix(in srgb, var(--bg-elevated) 70%, var(--bg-hover));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+/* 统一数据表格行 hover 质感 */
+.fin-table-row {
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 120ms ease;
+}
+.fin-table-row:hover {
+  background-color: var(--bg-hover);
+}
+.fin-table-row:hover .fin-row-arrow {
+  opacity: 0.9;
+  transform: translate(2px, -2px);
+  color: var(--accent);
+}
+.fin-table-row:hover .fin-row-title {
+  color: var(--accent);
+}
+.fin-row-arrow {
+  transition: transform 150ms ease, opacity 150ms ease, color 150ms ease;
+}
+
+/* 芯片标签 / 筛选胶囊按钮 */
+.fin-chip {
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  cursor: pointer;
+}
+.fin-chip:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+.fin-chip-active {
+  background-color: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  color: var(--accent);
+}
+.fin-chip-active:hover {
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
+/* 金融流光骨架屏动画 */
+@keyframes fin-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.fin-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--shimmer-base) 25%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: fin-shimmer 1.5s ease-in-out infinite;
+}
+
+/* 卡片顶部无感静默刷新细进度条 */
+@keyframes fin-indeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.35);
+  }
+  50% {
+    transform: translateX(40%) scaleX(0.6);
+  }
+  100% {
+    transform: translateX(220%) scaleX(0.35);
+  }
+}
+.fin-top-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+.fin-top-progress::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent), #60a5fa, transparent);
+  animation: fin-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 下拉浮层柔和进场动画 */
+@keyframes fin-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.fin-pop {
+  animation: fin-pop 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.text-up {
+  color: var(--color-up);
+}
+.text-down {
+  color: var(--color-down);
+}
+.bg-up-soft {
+  background-color: var(--color-up-soft);
+}
+.bg-down-soft {
+  background-color: var(--color-down-soft);
+}
+
+/* 自定义超细滚动条 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
