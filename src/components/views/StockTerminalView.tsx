@@ -25,7 +25,7 @@ import { ChipsSkeleton, TopProgressBar } from '../ui/LoadingStates'
 import { SegmentedTabs } from '../ui/SegmentedTabs'
 
 export function StockTerminalView() {
-  const { selectedSymbol, watchlist, toggleWatchlist, demoMode, keyInfo, openCodeModal, askAi } = useAppStore()
+  const { selectedSymbol, watchlist, toggleWatchlist, demoMode, keyInfo, openCodeModal } = useAppStore()
   const [freq, setFreq] = useState<KlineFreq>('D')
   const [adj, setAdj] = useState<AdjType>('qfq')
   const [mainIndicators, setMainIndicators] = useState<string[]>(['MA', 'NINE_TURN'])
@@ -264,15 +264,16 @@ export function StockTerminalView() {
 
           <div className="flex items-center gap-2">
             {keyInfo?.ok && keyInfo.scopes.includes('ai') && !isCrypto && (
-              <button
-                type="button"
-                onClick={() => askAi(`深度分析 ${selectedSymbol.name}（${selectedSymbol.ts_code}），现在值得买吗？`)}
+              <a
+                href={`/research/?q=${encodeURIComponent(`深度分析 ${selectedSymbol.name}（${selectedSymbol.ts_code}），现在值得买吗？`)}`}
+                target="_blank"
+                rel="noopener"
                 className="fin-btn px-3 py-1.5 rounded-lg text-xs font-medium"
-                title="让投研助手生成这只股票的深度研究"
+                title="在投研助手中生成这只股票的深度研究（新标签页）"
               >
                 <Bot className="w-3.5 h-3.5 text-cyan-400" />
                 <span>AI 分析</span>
-              </button>
+              </a>
             )}
             <button type="button" onClick={refreshAll} className="fin-btn px-3 py-1.5 rounded-lg text-xs font-medium">
               <RefreshCw className={`w-3.5 h-3.5 ${quoteQuery.isFetching ? 'animate-spin text-blue-400' : ''}`} />
