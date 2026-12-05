@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, X } from 'lucide-react'
 import { fetchKeyInfo } from '../lib/gateway'
 import { useAppStore } from '../store/useAppStore'
 import { SCOPE_META, type ScopeKey } from '../types/finance'
@@ -9,13 +9,11 @@ export function KeyConfigModal() {
     keyModalOpen,
     setKeyModalOpen,
     apiKey,
-    setApiKey,
     keyInfo,
-    setKeyInfo,
     keyChecking,
     setKeyChecking,
-    demoMode,
-    setDemoMode,
+    enterDashboard,
+    leaveDashboard,
   } = useAppStore()
 
   const [draft, setDraft] = useState(apiKey)
@@ -34,10 +32,7 @@ export function KeyConfigModal() {
   const handleVerify = async () => {
     const trimmed = draft.trim()
     if (!trimmed) {
-      setApiKey('')
-      setKeyInfo(null)
-      setDemoMode(true)
-      setKeyModalOpen(false)
+      setErrorMsg('请填入 API Key')
       return
     }
     if (!trimmed.startsWith('tsk_')) {
@@ -48,11 +43,10 @@ export function KeyConfigModal() {
     setKeyChecking(true)
     try {
       const info = await fetchKeyInfo(trimmed)
-      setApiKey(trimmed)
-      setKeyInfo(info)
       if (info.ok) {
-        setDemoMode(false)
-        setKeyModalOpen(false)
+        // 换了 Key 时清掉旧 Key 的数据缓存（权限可能不同）
+        if (trimmed !== apiKey) leaveDashboard()
+        enterDashboard(trimmed, info)
       } else {
         setErrorMsg(info.msg || 'Key 校验失败，请确认是否过期或拼写错误')
       }
@@ -201,18 +195,15 @@ export function KeyConfigModal() {
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>Key 仅保存在你的本地浏览器，直连 Tushare 网关</span>
+              <span>Key 仅保存在你的本地浏览器</span>
             </div>
             <button
               type="button"
-              onClick={() => {
-                setDemoMode(!demoMode)
-                setKeyModalOpen(false)
-              }}
+              onClick={() => leaveDashboard('', true)}
               className="fin-btn px-3 py-1.5 rounded-lg text-xs font-medium"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>{demoMode && keyInfo?.ok ? '切回实盘模式' : '使用演示模式体验'}</span>
+              <LogOut className="w-3.5 h-3.5" />
+              <span>退出并清除 Key</span>
             </button>
           </div>
         </div>

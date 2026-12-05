@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { KeyRound, Sparkles } from 'lucide-react'
+import { QueryClient, QueryClientProvider, useIsFetching } from '@tanstack/react-query'
 import { CodeSnippetModal } from './components/CodeSnippetModal'
 import { FlashNewsDrawer } from './components/FlashNewsDrawer'
 import { KeyConfigModal } from './components/KeyConfigModal'
+import { FullScreenLoader, KeyGate } from './components/KeyGate'
 import { SymbolSearchModal } from './components/SymbolSearchModal'
 import { TopBar } from './components/TopBar'
 import { WatchlistSidebar } from './components/WatchlistSidebar'
@@ -11,7 +11,6 @@ import { LimitAndLhbView } from './components/views/LimitAndLhbView'
 import { MarketOverviewView } from './components/views/MarketOverviewView'
 import { ScreenerView } from './components/views/ScreenerView'
 import { StockTerminalView } from './components/views/StockTerminalView'
-import { fetchKeyInfo } from './lib/gateway'
 import { useAppStore } from './store/useAppStore'
 
 const queryClient = new QueryClient({
@@ -23,46 +22,35 @@ const queryClient = new QueryClient({
   },
 })
 
-function DashboardShell() {
-  const {
-    apiKey,
-    demoMode,
-    keyInfo,
-    setKeyInfo,
-    setKeyChecking,
-    setKeyModalOpen,
-    theme,
-    colorScheme,
-    activeTab,
-  } = useAppStore()
-  const [searchOpen, setSearchOpen] = useState(false)
+// 首屏加载：至少展示 MIN_MS，首批请求全部返回即进入；最长 MAX_MS 后不再遮挡
+const BOOT_MIN_MS = 700
+const BOOT_MAX_MS = 10_000
 
-  // 同步深浅色主题与涨跌配色方案到 HTML 根节点
-  useEffect(() => {
-    const root = document.documentElement
-    root.classList.toggle('dark', theme === 'dark')
-    root.setAttribute('data-color-scheme', colorScheme)
-  }, [theme, colorScheme])
+function useBootLoading() {
+  const fetching = useIsFetching()
+  const [booting, setBooting] = useState(true)
+  const [minDone, setMinDone] = useState(false)
 
-  // 页面加载时若浏览器已存有 tsk_ Key，自动校验权限
   useEffect(() => {
-    if (!apiKey.startsWith('tsk_')) return
-    let cancelled = false
-    setKeyChecking(true)
-    fetchKeyInfo(apiKey)
-      .then((info) => {
-        if (!cancelled) setKeyInfo(info)
-      })
-      .catch(() => {
-        // 离线或网络异常时不打断演示体验
-      })
-      .finally(() => {
-        if (!cancelled) setKeyChecking(false)
-      })
+    const a = setTimeout(() => setMinDone(true), BOOT_MIN_MS)
+    const b = setTimeout(() => setBooting(false), BOOT_MAX_MS)
     return () => {
-      cancelled = true
+      clearTimeout(a)
+      clearTimeout(b)
     }
-  }, [apiKey, setKeyChecking, setKeyInfo])
+  }, [])
+
+  useEffect(() => {
+    if (booting && minDone && fetching === 0) setBooting(false)
+  }, [booting, minDone, fetching])
+
+  return { booting, fetching }
+}
+
+function DashboardShell() {
+  const { activeTab } = useAppStore()
+  const [searchOpen, setSearchOpen] = useState(false)
+  const { booting, fetching } = useBootLoading()
 
   // 全局快捷键：Cmd/Ctrl + K 打开搜股框
   useEffect(() => {
@@ -80,58 +68,6 @@ function DashboardShell() {
     <div className="min-h-screen flex flex-col">
       <TopBar onOpenSearch={() => setSearchOpen(true)} />
 
-      {/* 演示模式顶部友好引导条 */}
-      {demoMode && (
-        <div
-          className="px-4 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs"
-          style={{
-            backgroundColor: 'rgba(245, 158, 11, 0.1)',
-            borderColor: 'rgba(245, 158, 11, 0.25)',
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>
-              当前为<strong>演示模式</strong>（展示模拟金融数据）。粘贴你的{' '}
-              <code className="font-mono px-1 py-0.5 rounded bg-black/15">tsk_...</code> Key
-              即可实时解锁全市场 A股 / 港美股 / 实时盘口 / 筹码分布 / 龙虎榜数据。
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setKeyModalOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md font-semibold text-white cursor-pointer"
-            style={{ backgroundColor: '#d97706' }}
-          >
-            <KeyRound className="w-3 h-3" />
-            <span>立即填入 Key</span>
-          </button>
-        </div>
-      )}
-
-      {/* Key 无效提醒 */}
-      {!demoMode && keyInfo && !keyInfo.ok && (
-        <div className="px-4 py-2 border-b bg-rose-500/10 border-rose-500/25 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-300">
-          <span>API Key 校验未通过：{keyInfo.msg || '请检查是否过期'}（当前已自动展示演示数据）</span>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => useAppStore.getState().setDemoMode(true)}
-              className="opacity-80 hover:opacity-100 cursor-pointer"
-            >
-              继续体验演示模式
-            </button>
-            <button
-              type="button"
-              onClick={() => setKeyModalOpen(true)}
-              className="underline font-semibold cursor-pointer text-rose-200"
-            >
-              更换新 Key
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* 主体区：左侧自选 + 右侧工作台 */}
       <div className="flex flex-1 min-w-0">
         <WatchlistSidebar onOpenSearch={() => setSearchOpen(true)} />
@@ -148,14 +84,35 @@ function DashboardShell() {
       <KeyConfigModal />
       <CodeSnippetModal />
       <SymbolSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {booting && (
+        <FullScreenLoader
+          title="正在加载看板数据"
+          detail={fetching > 0 ? `正在拉取行情与因子数据（${fetching} 项进行中）` : '准备中…'}
+        />
+      )}
     </div>
   )
 }
 
 export default function App() {
+  const { authed, theme, colorScheme } = useAppStore()
+
+  // 同步深浅色主题与涨跌配色方案到 HTML 根节点
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark', theme === 'dark')
+    root.setAttribute('data-color-scheme', colorScheme)
+  }, [theme, colorScheme])
+
+  // 退出 / Key 失效时清空缓存，避免下一个 Key 看到上一个 Key 的数据
+  useEffect(() => {
+    if (!authed) queryClient.clear()
+  }, [authed])
+
   return (
     <QueryClientProvider client={queryClient}>
-      <DashboardShell />
+      {authed ? <DashboardShell /> : <KeyGate />}
     </QueryClientProvider>
   )
 }
