@@ -12,6 +12,7 @@ import {
   Sparkles,
   Sun,
   TrendingUp,
+  UserRound,
 } from 'lucide-react'
 import { PUBLIC_GATEWAY_ORIGIN } from '../lib/gateway'
 import { useAppStore, type NavTab } from '../store/useAppStore'
@@ -199,6 +200,18 @@ export function TopBar({ onOpenSearch }: TopBarProps) {
         >
           {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
         </button>
+
+        {/* 用户中心：查看有效期、在线续费 */}
+        <a
+          href={`${PUBLIC_GATEWAY_ORIGIN}/console`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="用户中心：查看有效期、在线续费"
+          className="fin-btn inline-flex h-8 px-2 rounded-lg text-xs font-medium gap-1"
+        >
+          <UserRound className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">用户中心</span>
+        </a>
 
         {/* 跳转官方接口文档 */}
         <a
