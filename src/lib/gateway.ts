@@ -101,7 +101,7 @@ export async function queryGateway<T = Record<string, unknown>>(
     if (json.code !== 0) {
       let friendly = json.msg || '接口调用失败'
       if (json.code === 40101) {
-        friendly = 'Key 无效、已停用或已过期，请重新填写'
+        friendly = /过期/.test(json.msg || '') ? 'Key 已过期，可到用户中心（/console）自助续费' : 'Key 无效、已停用或已过期，请重新填写'
         // Key 在使用中失效（过期 / 被停用）：退回 Key 填写页
         if (useAppStore.getState().authed) useAppStore.getState().leaveDashboard(json.msg || friendly)
       }

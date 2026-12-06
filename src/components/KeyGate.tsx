@@ -146,7 +146,17 @@ export function KeyGate() {
               {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
+          {errorMsg &&
+            (/过期/.test(errorMsg) ? (
+              <p className="text-xs text-red-400">
+                Key 已过期，续费后原 Key 立即恢复，无需更换。{' '}
+                <a href="/console" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2" style={{ color: 'var(--accent)' }}>
+                  去用户中心自助续费 →
+                </a>
+              </p>
+            ) : (
+              <p className="text-xs text-red-400">{errorMsg}</p>
+            ))}
 
           <button type="submit" className="fin-btn-primary w-full h-11 rounded-lg text-sm font-semibold">
             <span>进入看板</span>
